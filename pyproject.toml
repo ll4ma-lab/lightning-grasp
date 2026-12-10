@@ -1,0 +1,41 @@
+[project]
+name = "lygra"
+version = "0.1"
+description = "Lightning Grasp: high performance procedural grasp synthesis with contact fields"
+readme = "README.md"
+license = { file = "LICENSE" }
+# The prebuilt CUDA binaries in lygra/cpp/build/ are built per Python version and
+# link against libtorch, so Python and torch are pinned to the versions they load with.
+requires-python = ">=3.9,<3.10"
+dependencies = [
+    "torch==2.8.0",
+    "numpy>=1.26,<2.1",
+    "scipy",
+    "trimesh==4.9.0",
+    "open3d==0.19.0",
+    "urdfpy==0.0.22",
+    "networkx==3.2.1",
+    "tqdm",
+    "pillow",
+    "viser",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["lygra*"]
+
+[tool.uv]
+# urdfpy 0.0.22 hard-pins networkx==2.2, which is broken on modern Python/numpy.
+# Upstream README instructs networkx==3.2.1; override urdfpy's pin to match.
+override-dependencies = ["networkx==3.2.1"]

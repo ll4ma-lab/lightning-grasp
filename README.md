@@ -39,7 +39,15 @@ Available environments:
 - conda_py39.yml: Python 3.9 + PyTorch 2.8.0 (recommended for newer GPUs)
 - conda_py38.yml: Python 3.8 + PyTorch 2.4.1 (for legacy systems)
 
-#### Option 2. Lightweight PIP Installation (Minimal)
+#### Option 2. uv (pyproject.toml)
+The repository is a [uv](https://docs.astral.sh/uv/) project. uv fetches Python 3.9 and the pinned dependencies (torch 2.8.0 + CUDA 12.8 wheels, viser, ...) into `.venv`:
+```
+uv sync
+uv run python -c "import lygra"   # should print no [Lygra Warning] lines once Step 2 is done
+```
+Python and torch are pinned because the prebuilt CUDA binaries (Step 2) are built for a specific Python version and link against libtorch. Run scripts with `uv run python <script>.py`.
+
+#### Option 3. Lightweight PIP Installation (Minimal)
 Not sure if you are tired of setting up a new heavy-weight environment for every new thing. 
 
 If you prefer a minimal setup and already have Python 3.8/3.9 and pytorch installed:
@@ -80,6 +88,16 @@ python demo.py --visualize
 ```
 This will visualize results on Allegro + YCB Apple setup. 
 ![](misc/output.png)
+
+### Interactive Viewer (viser)
+```
+uv run python viser_demo.py          # then open http://localhost:8080
+```
+The viewer generates grasps on startup (allegro + apple by default; pass `--no_autorun` to skip) and lets you:
+- choose the hand and object from dropdowns (any `assets/object/**/textured.obj`, or a custom mesh path) and tune the pipeline parameters, then press **Generate grasps**. The contact field is built once per hand and cached.
+- follow the pipeline output (stage prints and progress bars) live in the **Console** panel. It is also printed to the terminal.
+- browse solutions with the **Grasp** dropdown / **Rank** slider, sorted by a quality metric of your choice.
+- inspect per-grasp quality: Ferrari–Canny ε / force closure (friction μ adjustable), Lightning Grasp's wrench residual, GWS volume, grasp-matrix singular values, contact error, COM offset and joint-limit margin. Palm contacts are detected and included. The **Metric guide** folder explains each metric.
 
 To use other hands and objects, run:
 ```

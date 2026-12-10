@@ -127,7 +127,8 @@ def compute_wrench_score_vectorized(
     contact_normal, 
     valid_mask=None, 
     init_sol=None, 
-    wrench_alpha=10
+    wrench_alpha=10,
+    nnls_num_iters=None
 ):
     '''
     Args:
@@ -174,7 +175,9 @@ def compute_wrench_score_vectorized(
     all_b = all_b.view(-1, *all_b.shape[2:])
 
     # t = time.time()
-    if init_sol is not None:
+    if nnls_num_iters is not None:
+        pass
+    elif init_sol is not None:
         nnls_num_iters = 4
     else:
         nnls_num_iters = 15
